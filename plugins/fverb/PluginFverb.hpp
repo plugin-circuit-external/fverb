@@ -97,6 +97,7 @@ protected:
     // -------------------------------------------------------------------
 private:
     void runSegmented(const float **inputs, float **outputs, uint32_t frames);
+    void mix(const float **inputs, float **outputs, uint32_t frames);
     void runAtNormalRate(const float **inputs, float **outputs, uint32_t frames);
     void runDownsampled(const float **inputs, float **outputs, uint32_t frames);
 

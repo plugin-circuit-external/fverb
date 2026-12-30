@@ -13,6 +13,8 @@
 #define DISTRHO_PLUGIN_NAME "fverb"
 #define DISTRHO_PLUGIN_URI "http://jpcima.sdf1.org/lv2/fverb-r1"
 #define DISTRHO_PLUGIN_LV2_CATEGORY "lv2:ReverbPlugin"
+#define DISTRHO_PLUGIN_CLAP_ID "org.sdf1.jpcima.fverb-r1"
+#define DISTRHO_PLUGIN_CLAP_FEATURES "audio-effect", "reverb", "stereo"
 
 #define DISTRHO_PLUGIN_HAS_UI 0
 #define DISTRHO_UI_USE_NANOVG 0

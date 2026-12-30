@@ -1,0 +1,49 @@
+version = "0.1.0" # as in its getVersion(), the original has no tags
+title = "fverb"
+description = "Stereo variant of the plate reverb by Jon Dattorro"
+authors = ["Jean Pierre Cimalando"]
+license = "BSD-2-Clause"
+homepage = "https://github.com/jpcima/fverb"
+check_state = "wclap/check-state.bin" # Dry 100 %, Wet 50 %: both are 0 in a new instance
+
+[upstream]
+repository = "https://github.com/jpcima/fverb"
+commit = "be9cd52dfd5104002627f199379d162b81c1f973"
+changes = "Built for WebAssembly with a newer DPF and an interface, which the original has none of. Blocks over 256 samples and the Vintage mode are repaired, bad input samples and levels above 40 dBFS are kept out."
+
+[[component]]
+name = "Faust libraries by Julius O. Smith III (smooth, allpass_comb, iir, fir, in the generated DSP)"
+license = "MIT" # the MIT-style STK-4.3 license
+url = "https://github.com/grame-cncm/faustlibraries"
+copyright = ["Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"]
+notice = ["wclap/faustlibraries-LICENSE.txt"]
+
+[[component]]
+name = "Faust libraries by GRAME (smoo, interpolate, if, period, sinwaveform, delay, sdelay, neg, sub and constants, in the generated DSP)"
+license = "LGPL-2.1-or-later WITH LGPL-3.0-linking-exception" # their exception allows any licence for compiled code
+url = "https://github.com/grame-cncm/faustlibraries"
+copyright = ["Copyright (C) 2003-2017, 2020 GRAME, Centre National de Creation Musicale"]
+notice = ["wclap/faustlibraries-LICENSE.txt"]
+
+[[component]]
+name = "blink"
+license = "BSD-2-Clause"
+url = "https://www.chromium.org/blink/"
+paths = ["thirdparty/blink"]
+copyright = ["Copyright (C) 2011, Google Inc.", "Copyright (C) 2008, 2009 Apple Inc."]
+notice = ["thirdparty/blink/blink/DenormalDisabler.h", "thirdparty/blink/COPYING"]
+
+[[component]]
+name = "WDL resampler, modified by Jean Pierre Cimalando"
+license = "Zlib"
+url = "https://www.cockos.com/wdl/"
+paths = ["sources/WDLex"]
+notice = ["sources/WDLex/resampleMOD.h"]
+
+[[component]]
+name = "DISTRHO LinearSmoother"
+license = "ISC"
+url = "https://github.com/DISTRHO/DPF"
+paths = ["thirdparty/DISTRHO"]
+copyright = ["Copyright (C) 2021 Jean Pierre Cimalando", "Copyright (C) 2012-2021 Filipe Coelho"]
+notice = ["thirdparty/DISTRHO/sources/LinearSmoother.hpp", "thirdparty/DISTRHO/LICENSE"]

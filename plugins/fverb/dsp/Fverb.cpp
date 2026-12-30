@@ -38,6 +38,11 @@ template <class T> inline T max(T a, T b)
 {
     return (a > b) ? a : b;
 }
+// by hand, not by Faust: WebAssembly can't switch denormal numbers off, and would calculate with them for ever after a sound
+inline float flush(float x)
+{
+    return (std::fabs(x) < 1e-20f) ? 0.0f : x;
+}
 
 class Meta {
 public:
@@ -758,35 +763,35 @@ public:
             int iTemp1 =
                 std::min<int>(65536, std::max<int>(0, int((fConst0 * fRec23[0]))));
             fRec24[0] = (fSlow3 + (fConst3 * fRec24[1]));
-            fRec21[0] = (fVec0[((IOTA - iTemp1) & 131071)] + (fRec24[0] * fRec21[1]));
+            fRec21[0] = flush((fVec0[((IOTA - iTemp1) & 131071)] + (fRec24[0] * fRec21[1])));
             float fTemp2 = (1.0f - fRec24[0]);
             fRec25[0] = (fSlow4 + (fConst3 * fRec25[1]));
-            fRec20[0] = ((fRec21[0] * fTemp2) + (fRec25[0] * fRec20[1]));
+            fRec20[0] = flush(((fRec21[0] * fTemp2) + (fRec25[0] * fRec20[1])));
             float fTemp3 = (fRec25[0] + 1.0f);
             float fTemp4 = (0.0f - (0.5f * fTemp3));
             fRec26[0] = (fSlow5 + (fConst3 * fRec26[1]));
             float fTemp5 = (((0.5f * (fRec20[0] * fTemp3)) + (fRec20[1] * fTemp4)) -
                             (fRec26[0] * fRec18[1]));
-            fVec1[(IOTA & 1023)] = fTemp5;
+            fVec1[(IOTA & 1023)] = flush(fTemp5);
             fRec18[0] = fVec1[((IOTA - iConst6) & 1023)];
             float fRec19 = (fRec26[0] * fTemp5);
             float fTemp6 = ((fRec19 + fRec18[1]) - (fRec26[0] * fRec16[1]));
-            fVec2[(IOTA & 1023)] = fTemp6;
+            fVec2[(IOTA & 1023)] = flush(fTemp6);
             fRec16[0] = fVec2[((IOTA - iConst7) & 1023)];
             float fRec17 = (fRec26[0] * fTemp6);
             fRec27[0] = (fSlow6 + (fConst3 * fRec27[1]));
             float fTemp7 = ((fRec17 + fRec16[1]) - (fRec27[0] * fRec14[1]));
-            fVec3[(IOTA & 4095)] = fTemp7;
+            fVec3[(IOTA & 4095)] = flush(fTemp7);
             fRec14[0] = fVec3[((IOTA - iConst8) & 4095)];
             float fRec15 = (fRec27[0] * fTemp7);
             float fTemp8 = ((fRec15 + fRec14[1]) - (fRec27[0] * fRec12[1]));
-            fVec4[(IOTA & 2047)] = fTemp8;
+            fVec4[(IOTA & 2047)] = flush(fTemp8);
             fRec12[0] = fVec4[((IOTA - iConst9) & 2047)];
             float fRec13 = (fRec27[0] * fTemp8);
             fRec28[0] = (fSlow7 + (fConst3 * fRec28[1]));
             float fTemp9 = (fRec12[1] + ((fRec8[0] * fRec3[((IOTA - iConst10) & 32767)]) +
                                          (fRec13 + (fRec28[0] * fRec10[1]))));
-            fVec5[(IOTA & 131071)] = fTemp9;
+            fVec5[(IOTA & 131071)] = flush(fTemp9);
             fRec33[0] = (fSlow8 + (fConst3 * fRec33[1]));
             fRec36[0] = (fSlow9 + (fConst3 * fRec36[1]));
             float fTemp10 = (fRec35[1] + (fConst5 * fRec36[0]));
@@ -819,41 +824,41 @@ public:
                    fTemp13)));
             float fRec11 = (0.0f - (fRec28[0] * fTemp9));
             float fTemp14 = (fRec11 + fRec10[1]);
-            fVec7[(IOTA & 32767)] = fTemp14;
+            fVec7[(IOTA & 32767)] = flush(fTemp14);
             fRec37[0] = (fSlow10 + (fConst3 * fRec37[1]));
-            fRec9[0] = (fVec7[((IOTA - iConst13) & 32767)] + (fRec37[0] * fRec9[1]));
+            fRec9[0] = flush((fVec7[((IOTA - iConst13) & 32767)] + (fRec37[0] * fRec9[1])));
             float fTemp15 = (1.0f - fRec37[0]);
             float fTemp16 = ((fTemp0 * fRec6[1]) + ((fRec8[0] * fRec9[0]) * fTemp15));
-            fVec8[(IOTA & 32767)] = fTemp16;
+            fVec8[(IOTA & 32767)] = flush(fTemp16);
             fRec6[0] = fVec8[((IOTA - iConst14) & 32767)];
             float fRec7 = (0.0f - (fTemp0 * fTemp16));
             fRec0[(IOTA & 32767)] = (fRec7 + fRec6[1]);
             fRec1[(IOTA & 16383)] = (fRec9[0] * fTemp15);
             fRec2[(IOTA & 32767)] = fTemp14;
             fVec9[(IOTA & 131071)] = (float(input0[i0]) * fRec22[0]);
-            fRec52[0] = (fVec9[((IOTA - iTemp1) & 131071)] + (fRec24[0] * fRec52[1]));
-            fRec51[0] = ((fTemp2 * fRec52[0]) + (fRec25[0] * fRec51[1]));
+            fRec52[0] = flush((fVec9[((IOTA - iTemp1) & 131071)] + (fRec24[0] * fRec52[1])));
+            fRec51[0] = flush(((fTemp2 * fRec52[0]) + (fRec25[0] * fRec51[1])));
             float fTemp17 = (((0.5f * (fRec51[0] * fTemp3)) + (fTemp4 * fRec51[1])) -
                              (fRec26[0] * fRec49[1]));
-            fVec10[(IOTA & 1023)] = fTemp17;
+            fVec10[(IOTA & 1023)] = flush(fTemp17);
             fRec49[0] = fVec10[((IOTA - iConst15) & 1023)];
             float fRec50 = (fRec26[0] * fTemp17);
             float fTemp18 = ((fRec50 + fRec49[1]) - (fRec26[0] * fRec47[1]));
-            fVec11[(IOTA & 1023)] = fTemp18;
+            fVec11[(IOTA & 1023)] = flush(fTemp18);
             fRec47[0] = fVec11[((IOTA - iConst16) & 1023)];
             float fRec48 = (fRec26[0] * fTemp18);
             float fTemp19 = ((fRec48 + fRec47[1]) - (fRec27[0] * fRec45[1]));
-            fVec12[(IOTA & 4095)] = fTemp19;
+            fVec12[(IOTA & 4095)] = flush(fTemp19);
             fRec45[0] = fVec12[((IOTA - iConst17) & 4095)];
             float fRec46 = (fRec27[0] * fTemp19);
             float fTemp20 = ((fRec46 + fRec45[1]) - (fRec27[0] * fRec43[1]));
-            fVec13[(IOTA & 2047)] = fTemp20;
+            fVec13[(IOTA & 2047)] = flush(fTemp20);
             fRec43[0] = fVec13[((IOTA - iConst18) & 2047)];
             float fRec44 = (fRec27[0] * fTemp20);
             float fTemp21 =
                 (fRec43[1] + ((fRec8[0] * fRec0[((IOTA - iConst19) & 32767)]) +
                               (fRec44 + (fRec28[0] * fRec41[1]))));
-            fVec14[(IOTA & 131071)] = fTemp21;
+            fVec14[(IOTA & 131071)] = flush(fTemp21);
             int iTemp22 =
                 (int((fConst0 * ((fRec33[0] * ftbl0mydspSIG0[int((65536.0f * fRec35[0]))]) +
                                  0.025603978f))) +
@@ -880,10 +885,10 @@ public:
                    fTemp24)));
             float fRec42 = (0.0f - (fRec28[0] * fTemp21));
             float fTemp25 = (fRec42 + fRec41[1]);
-            fVec15[(IOTA & 32767)] = fTemp25;
-            fRec40[0] = (fVec15[((IOTA - iConst20) & 32767)] + (fRec37[0] * fRec40[1]));
+            fVec15[(IOTA & 32767)] = flush(fTemp25);
+            fRec40[0] = flush((fVec15[((IOTA - iConst20) & 32767)] + (fRec37[0] * fRec40[1])));
             float fTemp26 = ((fTemp0 * fRec38[1]) + ((fRec8[0] * fTemp15) * fRec40[0]));
-            fVec16[(IOTA & 16383)] = fTemp26;
+            fVec16[(IOTA & 16383)] = flush(fTemp26);
             fRec38[0] = fVec16[((IOTA - iConst21) & 16383)];
             float fRec39 = (0.0f - (fTemp0 * fTemp26));
             fRec3[(IOTA & 32767)] = (fRec39 + fRec38[1]);
@@ -943,6 +948,9 @@ public:
             fRec40[1] = fRec40[0];
             fRec38[1] = fRec38[0];
         }
+        for (float *rec : {fRec8, fRec22, fRec23, fRec24, fRec25, fRec26, fRec27, fRec28, fRec33, fRec36, fRec37}) {
+            rec[1] = flush(rec[1]);
+        }
     }
 };
 FAUSTPP_END_NAMESPACE
@@ -962,6 +970,7 @@ Fverb::Fverb()
 
     mydsp *dsp = new mydsp;
     fDsp.reset(dsp);
+    dsp->classInit(0); // the tables are the same at any sample rate
     dsp->instanceResetUserInterface();
 }
 
@@ -973,9 +982,7 @@ void Fverb::init(float sample_rate)
 {
 
     mydsp &dsp = static_cast<mydsp &>(*fDsp);
-    dsp.classInit(sample_rate);
     dsp.instanceConstants(sample_rate);
-    clear();
 }
 
 void Fverb::clear() noexcept

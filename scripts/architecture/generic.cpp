@@ -88,6 +88,7 @@ typedef {{Identifier}}::BasicDsp dsp;
 {% block ImplementationSetupDsp %}
     {{class_name}} *dsp = new {{class_name}};
     fDsp.reset(dsp);
+    dsp->classInit(0); // the tables are the same at any sample rate
     dsp->instanceResetUserInterface();
 {% endblock %}
 }
@@ -100,9 +101,7 @@ void {{Identifier}}::init(float sample_rate)
 {
 {% block ImplementationInitDsp %}
     {{class_name}} &dsp = static_cast<{{class_name}} &>(*fDsp);
-    dsp.classInit(sample_rate);
     dsp.instanceConstants(sample_rate);
-    clear();
 {% endblock %}
 }
 

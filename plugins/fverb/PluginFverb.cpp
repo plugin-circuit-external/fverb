@@ -135,8 +135,15 @@ void PluginFverb::sampleRateChanged(double newSampleRate)
     fDownsampler.SetRates((int)newSampleRate, kVintageSampleRate);
     fUpsampler.SetRates(kVintageSampleRate, (int)newSampleRate);
 
+    // the resamplers allocate when they first get a block of this size: here, and not in run()
+    fDownsampler.Reset();
+    fUpsampler.Reset();
+    WDL_ResampleSample *unused;
+    fDownsampler.ResamplePrepare(16 + kMaxResampledBlock, kNumChannels, &unused);
+    fUpsampler.ResamplePrepare(16 + kMaxResampledBlock * (kVintageSampleRate / newSampleRate), kNumChannels, &unused);
+
     fDownsamplerOut.resize(kNumChannels * (4 + kMaxResampledBlock * (kVintageSampleRate / newSampleRate)));
-    fUpsamplerOut.resize(kNumChannels * (4 + kMaxResampledBlock * (newSampleRate / kVintageSampleRate)));
+    fUpsamplerOut.resize(kNumChannels * kMaxResampledBlock);
 
     for (uint32_t ch = 0; ch < kNumChannels; ++ch) {
         fDspIn[ch].resize((4 + kMaxResampledBlock * (kVintageSampleRate / newSampleRate)));
@@ -204,6 +211,9 @@ void PluginFverb::setParameterValue(uint32_t index, float value)
 void PluginFverb::activate()
 {
     fDsp->clear();
+    fDownsampler.Reset();
+    fUpsampler.Reset();
+    fLastDspOutputs = {};
     fWasBypass = false;
 }
 
@@ -274,12 +284,6 @@ void PluginFverb::clear()
 
 void PluginFverb::runSegmented(const float **inputs, float **outputs, uint32_t frames)
 {
-    float *inputKeep[kNumChannels];
-    for (uint32_t ch = 0; ch < kNumChannels; ++ch) {
-        inputKeep[ch] = fInputKeep[ch].data();
-        std::copy_n(inputs[ch], frames, inputKeep[ch]);
-    }
-
     uint32_t index = 0;
     while (index < frames) {
         uint32_t bs = frames - index;
@@ -288,8 +292,13 @@ void PluginFverb::runSegmented(const float **inputs, float **outputs, uint32_t f
 
         const float *offsetInputs[kNumChannels];
         float *offsetOutputs[kNumChannels];
-        for (uint32_t ch = 0; ch < kNumChannels; ++ch)
-            offsetInputs[ch] = inputs[ch] + index;
+        for (uint32_t ch = 0; ch < kNumChannels; ++ch) {
+            // one infinite or not-a-number sample would stay in the feedback for ever
+            std::transform(inputs[ch] + index, inputs[ch] + index + bs, fInputKeep[ch].begin(), [](float x) {
+                return std::isfinite(x) ? std::max(-100.0f, std::min(100.0f, x)) : 0.0f;
+            });
+            offsetInputs[ch] = fInputKeep[ch].data();
+        }
         for (uint32_t ch = 0; ch < kNumChannels; ++ch)
             offsetOutputs[ch] = outputs[ch] + index;
 
@@ -297,11 +306,14 @@ void PluginFverb::runSegmented(const float **inputs, float **outputs, uint32_t f
             runAtNormalRate(offsetInputs, offsetOutputs, bs);
         else
             runDownsampled(offsetInputs, offsetOutputs, bs);
+        mix(offsetInputs, offsetOutputs, bs);
 
         index += bs;
     }
+}
 
-    ///
+void PluginFverb::mix(const float **inputs, float **outputs, uint32_t frames)
+{
     if (fWet.getCurrentValue() == fWet.getTarget()) {
         float wet = fWet.getCurrentValue();
         for (uint32_t i = 0; i < frames; ++i) {
@@ -322,15 +334,22 @@ void PluginFverb::runSegmented(const float **inputs, float **outputs, uint32_t f
         float dry = fDry.getCurrentValue();
         for (uint32_t i = 0; i < frames; ++i) {
             for (uint32_t ch = 0; ch < kNumChannels; ++ch)
-                outputs[ch][i] += dry * inputKeep[ch][i];
+                outputs[ch][i] += dry * inputs[ch][i];
         }
     }
     else {
         for (uint32_t i = 0; i < frames; ++i) {
             float dry = fDry.next();
             for (uint32_t ch = 0; ch < kNumChannels; ++ch)
-                outputs[ch][i] += dry * inputKeep[ch][i];
+                outputs[ch][i] += dry * inputs[ch][i];
         }
+    }
+
+    // 40 dBFS: hosts take more for a fault
+    const float limit = std::nextafter(100.0f, 0.0f);
+    for (uint32_t ch = 0; ch < kNumChannels; ++ch) {
+        for (uint32_t i = 0; i < frames; ++i)
+            outputs[ch][i] = std::max(-limit, std::min(limit, outputs[ch][i]));
     }
 }
 
@@ -373,17 +392,18 @@ void PluginFverb::runDownsampled(const float **inputs, float **outputs, uint32_t
         fDsp->process(dspIn[0], dspIn[1], dspOut[0], dspOut[1], dspCount);
 
         for (uint32_t ch = 0; ch < kNumChannels; ++ch)
-            fLastDspOutputs[ch] = outputs[ch][dspCount - 1];
+            fLastDspOutputs[ch] = dspOut[ch][dspCount - 1];
     }
 
-    // upsample
-    if (dspCount > 0) {
+    // upsample: also without a new sample, there can be some left from the block before
+    {
         WDL_ResampleSample *usIn;
         fUpsampler.SetFeedMode(true);
         int ret = fUpsampler.ResamplePrepare(dspCount, kNumChannels, &usIn);
         assert(ret == dspCount);
 
-        interleave(dspOut, usIn, kNumChannels, dspCount);
+        if (dspCount > 0)
+            interleave(dspOut, usIn, kNumChannels, dspCount);
 
         float *usOut = fUpsamplerOut.data();
         uint32_t usOutCap = fUpsamplerOut.size();
@@ -399,10 +419,6 @@ void PluginFverb::runDownsampled(const float **inputs, float **outputs, uint32_t
             outputsWithPad[ch] = outputs[ch] + pad;
 
         deinterleave(usOut, outputsWithPad, kNumChannels, finalCount);
-    }
-    else {
-        for (uint32_t ch = 0; ch < kNumChannels; ++ch)
-            std::fill_n(outputs[ch], frames, fLastDspOutputs[ch]);
     }
 }
 

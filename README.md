@@ -1,5 +1,7 @@
 # fverb
 
+This fork is a modified version: it adds a WebAssembly build ([WebCLAP](https://github.com/WebCLAP)) of [fverb](https://github.com/jpcima/fverb), see [wclap/NOTES.md](wclap/NOTES.md). It is not an official build. The licence is the original's, BSD-2-Clause.
+
 A stereo variant of the reverberator by Jon Dattorro
 
 ```
