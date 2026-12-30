@@ -8,7 +8,9 @@ Build: `git submodule update --init dpf`, then `scripts/build-port.sh ../fverb` 
 
 The original has no editor. This one has `circuit-forge`'s own (`docs/page.md` there).
 
-**A new instance is silent.** "Dry" and "Wet" are both 0 % by default, as in the original. Turn them up.
+**Different from the original:** a new instance starts with "Dry" at 100 % and "Wet" at 50 %, the values in the author's `fverb.dsp`. The original's plugin
+starts with 0 % for both and is silent until they are turned up. "Default" in the page goes to the new values. The ranges, the sound at equal settings and
+saved states are the same: one that holds 0 % loads as 0 %. With noise the output of a new instance is about 1 dB louder than the input.
 
 ## Licence
 
@@ -53,7 +55,8 @@ Not tested: the page in a native host, touch.
 
 - DPF is updated from 7b3b7ba to 461ea6d, which has CLAP and which the kit needs.
 - A CLAP id and features in `DistrhoPluginInfo.h`.
-- `PluginFverb.cpp` and `.hpp`, for the repairs above.
+- `PluginFverb.cpp` and `.hpp`, for the repairs and the start values above. "Dry" and "Wet" start at their set values when the audio starts. In the original
+  they fade in over 5 ms if the sample rate is 44.1 kHz or hasn't changed.
 - `plugins/fverb/dsp/Fverb.cpp`: `flush` in `compute`, and the sine table is made in the constructor. The second is also in
   `scripts/architecture/generic.cpp`; generate the file anew, and the first is lost.
 - The original's workflow is gone. New are this folder, our workflow, and a line in the README.

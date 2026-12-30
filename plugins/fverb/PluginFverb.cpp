@@ -66,7 +66,7 @@ void PluginFverb::initParameter(uint32_t index, Parameter &parameter)
         parameter.hints = kParameterIsAutomatable;
         parameter.name = "Dry";
         parameter.symbol = "dry";
-        parameter.ranges.def = 0;
+        parameter.ranges.def = 100; // as in fverb.dsp. With 0 for both, a new instance is silent
         parameter.ranges.min = 0;
         parameter.ranges.max = 100;
         parameter.unit = "%";
@@ -75,7 +75,7 @@ void PluginFverb::initParameter(uint32_t index, Parameter &parameter)
         parameter.hints = kParameterIsAutomatable;
         parameter.name = "Wet";
         parameter.symbol = "wet";
-        parameter.ranges.def = 0;
+        parameter.ranges.def = 50; // as in fverb.dsp. With 0 for both, a new instance is silent
         parameter.ranges.min = 0;
         parameter.ranges.max = 100;
         parameter.unit = "%";
@@ -210,10 +210,7 @@ void PluginFverb::setParameterValue(uint32_t index, float value)
 
 void PluginFverb::activate()
 {
-    fDsp->clear();
-    fDownsampler.Reset();
-    fUpsampler.Reset();
-    fLastDspOutputs = {};
+    clear(); // Dry and Wet, too: values loaded before the start would fade in from the defaults
     fWasBypass = false;
 }
 

@@ -4,12 +4,11 @@ description = "Stereo variant of the plate reverb by Jon Dattorro"
 authors = ["Jean Pierre Cimalando"]
 license = "BSD-2-Clause"
 homepage = "https://github.com/jpcima/fverb"
-check_state = "wclap/check-state.bin" # Dry 100 %, Wet 50 %: both are 0 in a new instance
 
 [upstream]
 repository = "https://github.com/jpcima/fverb"
 commit = "be9cd52dfd5104002627f199379d162b81c1f973"
-changes = "Built for WebAssembly with a newer DPF and an interface, which the original has none of. Blocks over 256 samples and the Vintage mode are repaired, bad input samples and levels above 40 dBFS are kept out."
+changes = "Built for WebAssembly with a newer DPF and an interface, which the original has none of. Blocks over 256 samples and the Vintage mode are repaired, bad input samples and levels above 40 dBFS are kept out. A new instance starts with Dry 100 % and Wet 50 %, the values in fverb.dsp, instead of 0 % for both."
 
 [[component]]
 name = "Faust libraries by Julius O. Smith III (smooth, allpass_comb, iir, fir, in the generated DSP)"
