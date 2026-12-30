@@ -28,13 +28,13 @@ click, saving and loading the state with the page open and after loading it anew
 
 `module.wasm` was compared with the original, built natively without `-ffast-math` and with the same maths library: 16 scenes of 8 s with default,
 random and moving settings at 22.05, 44.1, 48, 96 and 192 kHz. Apart from the repairs below they are the same to the bit, or differ by less than -300 dB.
-The original's own builds use `-ffast-math`. Such a build differs from that by -90 to -10 dB, most with a deep modulation.
+The original's own builds use `-ffast-math`. Such a build differs from that by -90 to -8 dB, most with a deep modulation.
 
 ## What was repaired
 
 - The original wrote past its memory with blocks of more than 256 samples, and in Vintage mode at sample rates below 29.8 kHz.
-- When Vintage was switched on, the first few samples could come from the wrong buffer, a click of up to -11 dBFS. With blocks of one or two samples the
-  Vintage mode lost samples all the time. It now sounds the same with any block size.
+- When Vintage was switched on, the first few samples could come from the wrong buffer, a click of up to -11 dBFS. With blocks of a single sample
+  the Vintage mode lost samples all the time. It now sounds the same with any block size, but for rounding.
 - Nothing allocates memory on the audio thread any more. Switching Vintage did, and calculated a sine table there.
 - One infinite or not-a-number input sample silenced the reverb until the next restart. Such samples count as 0 now, and input beyond 40 dBFS is cut
   there. A bypassed plugin still passes on what it gets.
