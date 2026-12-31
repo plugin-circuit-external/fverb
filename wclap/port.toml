@@ -12,7 +12,7 @@ changes = "Built for WebAssembly with a newer DPF and an interface, which the or
 
 [[component]]
 name = "Faust libraries by Julius O. Smith III (smooth, allpass_comb, iir, fir, in the generated DSP)"
-license = "MIT" # the MIT-style STK-4.3 license
+license = "MIT-STK" # STK-4.3
 url = "https://github.com/grame-cncm/faustlibraries"
 copyright = ["Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"]
 notice = ["wclap/faustlibraries-LICENSE.txt"]
